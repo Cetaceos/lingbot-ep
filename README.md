@@ -32,6 +32,8 @@ python -B -m torch.distributed.run --standalone --nproc-per-node=2 \
 
 完整策略实验使用 Linux、PyTorch `2.8.0+cu128` 和 NCCL，采集用 Nsight Systems `2025.3.2`。按上游安装说明配置独立环境，准备以下路径。
 
+上游可从提交 `be969b8fd117fb70550c5d4bf4bc328211b5b1b6` 开始复现。服务器的策略入口、动作专家、VLA 模型定义及 RoboTwin 归一化配置共四个文件与该公开提交逐字节一致。服务器副本的完整 Git 提交号仍待确认。两套运行环境的实际包版本及脚本指纹见 [服务器复现记录](docs/server-reproduction.json)。
+
 | 路径 | 内容 |
 | --- | --- |
 | `code/lingbot-vla-v2/` | 上游源码 checkout |
