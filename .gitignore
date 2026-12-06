@@ -1,0 +1,28 @@
+/tmp/
+/cache/
+/.cache/
+/code/
+/envs/
+/.venv/
+/models/
+/datasets/
+/scripts/env.sh
+/LingBot-VLA 双卡专家并行学习笔记.md
+/LingBot-VLA Level 3 训练态专家并行学习笔记.md
+
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.pt
+*.pth
+*.safetensors
+*.nsys-rep
+*.qdstrm
+*.sqlite*
+*.log
+
+/results/*
+!/results/public/
+/results/public/*
+!/results/public/*.json
