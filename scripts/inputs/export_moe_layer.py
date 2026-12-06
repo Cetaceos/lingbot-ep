@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 import torch
 
-from moe_reference import MoeConfig
+from scripts.moe.reference import MoeConfig
 
 
 MIRROR = "https://modelscope.cn/models/robbyant/lingbot-vla-v2-6b/resolve/06dc3bdd941a2540c59034f18de5604017ecc0f4"

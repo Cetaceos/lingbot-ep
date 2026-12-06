@@ -19,7 +19,7 @@ from torch.distributed.nn.functional import all_gather
 from torch import nn
 from torch.nn import functional as F
 
-from check_lingbot_native_action_loss import (
+from scripts.checks.check_native_action_loss import (
     SEED,
     action_loss,
     add_native_batch_args,
@@ -28,8 +28,8 @@ from check_lingbot_native_action_loss import (
     load_native_batch,
     make_reference,
 )
-from check_lingbot_training_ep import Checks, gather_rank_records
-from moe_expert_parallel_training import TrainableExpertParallelMoe, parameter_role
+from scripts.checks.check_training_ep import Checks, gather_rank_records
+from scripts.moe.expert_parallel_training import TrainableExpertParallelMoe, parameter_role
 
 
 LOSS_TOLERANCE = {"atol": 5e-4, "rtol": 0.02}

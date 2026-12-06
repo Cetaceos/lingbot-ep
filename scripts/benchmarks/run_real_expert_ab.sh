@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-bundle=${1:?Usage: bash scripts/run_lingbot_real_expert_ab.sh layer0.pt hidden.pt}
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
+bundle=${1:?Usage: bash scripts/benchmarks/run_real_expert_ab.sh layer0.pt hidden.pt}
 hidden=${2:?Pass the matching hidden.pt}
 if [[ ! -s "$bundle" || ! -s "$hidden" ]]; then
   printf 'Expected readable nonempty checkpoint and activation bundles.\n' >&2
@@ -26,7 +26,7 @@ mkdir -p results
 out=$(mktemp -d "$PWD/results/lingbot_real_expert_ab_$(date +%Y%m%d_%H%M%S)_XXXXXX")
 printf 'Results: %s\n' "$out"
 launch=(python -B -m torch.distributed.run --standalone --nproc-per-node=2
-  scripts/replay_lingbot_moe_layer.py --bundle "$bundle" --hidden "$hidden"
+  --module scripts.benchmarks.replay_layer --bundle "$bundle" --hidden "$hidden"
   --device cuda --warmup 10 --iters 30 --stage-iters 10)
 
 for workload in pooled sample0; do

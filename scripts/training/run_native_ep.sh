@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 source scripts/env.sh
 
 gpu0=$(nvidia-smi -i 0 --query-gpu=uuid --format=csv,noheader)
@@ -42,7 +42,7 @@ snapshot() {
   nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=index,uuid,memory.used,memory.free --format=csv
   nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-compute-apps=gpu_uuid,pid,process_name,used_memory --format=csv
   printf 'Local worker PID PPID COMMAND\n'
-  ps -eo pid,ppid,comm,args | awk '/[c]heck_lingbot_native_action_ep[.]py/ {print $1, $2, $3}'
+  ps -eo pid,ppid,comm,args | awk '/[s]cripts[.]checks[.]check_native_action_ep/ {print $1, $2, $3}'
 }
 
 snapshot > "$out/gpu.log" 2>&1
@@ -68,7 +68,7 @@ py="$PWD/envs/lingbot_capture/bin/python"
 timeout --signal=INT --kill-after=45s 25m \
   "${capture[@]}" "$py" -B -m torch.distributed.run \
   --standalone --nproc-per-node=2 --max-restarts=0 \
-  "$PWD/scripts/check_lingbot_native_action_ep.py" \
+  --module scripts.checks.check_native_action_ep \
   --repo "$repo" \
   --checkpoint "$PWD/models/robotwin/checkpoints/global_step_50000/hf_ckpt" \
   --data "$PWD/datasets/robotwin_validation" \
@@ -83,7 +83,7 @@ if ((${#capture[@]})); then
     printf 'Nsight export did not produce %s\n' "$sqlite" >&2
     exit 1
   fi
-  "$py" -B "$PWD/scripts/summarize_lingbot_native_ep_trace.py" "$sqlite" --steps "$profile_steps" \
+  "$py" -B -m scripts.profiling.summarize_training "$sqlite" --steps "$profile_steps" \
     | tee "$out/training_overlap.json"
   printf 'Nsight report: %s/training.nsys-rep\nOverlap summary: %s/training_overlap.json\n' "$out" "$out"
 fi

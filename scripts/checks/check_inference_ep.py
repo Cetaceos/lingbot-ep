@@ -8,9 +8,9 @@ from datetime import timedelta
 import torch
 import torch.distributed as dist
 
-from benchmark_moe import describe_routes, placement_order
-from moe_expert_parallel import ExpertParallelMoe
-from moe_reference import MoeConfig, SparseMoeReference
+from scripts.benchmarks.benchmark_synthetic import describe_routes, placement_order
+from scripts.moe.expert_parallel import ExpertParallelMoe
+from scripts.moe.reference import MoeConfig, SparseMoeReference
 
 
 def check_case(name, config, shapes, preferred_experts, device, local_compute="scan", placement=None):

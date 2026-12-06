@@ -11,10 +11,10 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 
-from benchmark_moe import describe_routes, gather_rank_rows, measure_forward_latency, measure_stages, sync_iteration
-from moe_batched_experts import compute_padded_experts, pack_expert_weights
-from moe_expert_parallel import ExpertParallelMoe
-from moe_reference import MoeConfig, SparseMoeReference
+from scripts.benchmarks.benchmark_synthetic import describe_routes, gather_rank_rows, measure_forward_latency, measure_stages, sync_iteration
+from scripts.moe.batched_experts import compute_padded_experts, pack_expert_weights
+from scripts.moe.expert_parallel import ExpertParallelMoe
+from scripts.moe.reference import MoeConfig, SparseMoeReference
 
 
 def load_inputs(args, bundle):
@@ -109,7 +109,7 @@ def replay(args, rank, world, device):
     torch.testing.assert_close(output, expected, **output_tolerance)
     eager_error = None
     if args.upstream:
-        from check_moe_reference import check_upstream, load_upstream_eager
+        from scripts.checks.check_reference import check_upstream, load_upstream_eager
 
         eager_error = check_upstream(
             load_upstream_eager(args.upstream), reference, hidden, output, logits, **output_tolerance,
@@ -161,7 +161,7 @@ def replay(args, rank, world, device):
         if world == 2 and args.stage_iters:
             record["stage_cuda_p50_ms_by_rank"] = measure_stages(forward, hidden, args.stage_iters, device)
     if args.trace_iters:
-        from profile_moe_ep import trace_iterations
+        from scripts.profiling.profile_synthetic import trace_iterations
 
         trace_iterations(forward, hidden, "real", rank, args.trace_iters, device, torch.cuda.nvtx.range)
         record["nvtx_trace_iterations"] = args.trace_iters
@@ -173,7 +173,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path, required=True)
     inputs = parser.add_mutually_exclusive_group(required=True)
-    inputs.add_argument("--hidden", type=Path, help="hidden states from capture_lingbot_moe_hidden.py")
+    inputs.add_argument("--hidden", type=Path, help="hidden states from scripts.inputs.capture_hidden_states")
     inputs.add_argument("--synthetic-smoke", type=int, metavar="TOKENS", help="test real weights with synthetic inputs")
     parser.add_argument("--sample", type=int, help="replay one captured forward; default pools all captured rows")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")

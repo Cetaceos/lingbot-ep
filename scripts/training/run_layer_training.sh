@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-bundle=${1:?Usage: bash scripts/run_lingbot_training_ep.sh layer0.pt hidden.pt [checker options]}
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
+bundle=${1:?Usage: bash scripts/training/run_layer_training.sh layer0.pt hidden.pt [checker options]}
 hidden=${2:?Pass the matching hidden.pt}
 shift 2
 if [[ ! -s "$bundle" || ! -s "$hidden" ]]; then
@@ -27,7 +27,7 @@ mkdir -p results
 out=$(mktemp -d "$PWD/results/lingbot_training_ep_$(date +%Y%m%d_%H%M%S)_XXXXXX")
 printf 'Results: %s\n' "$out"
 python -B -m torch.distributed.run --standalone --nproc-per-node=2 \
-  scripts/check_lingbot_training_ep.py --device cuda --bundle "$bundle" --hidden "$hidden" "$@" \
+  --module scripts.checks.check_training_ep --device cuda --bundle "$bundle" --hidden "$hidden" "$@" \
   2>&1 | tee "$out/run.log"
 grep '^{"kind": "lingbot_ep_training_step"' "$out/run.log" > "$out/checks.jsonl"
 printf 'Checks: %s/checks.jsonl\n' "$out"

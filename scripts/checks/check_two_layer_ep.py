@@ -13,7 +13,7 @@ import torch.distributed as dist
 from torch import nn
 from torch.nn import functional as F
 
-from check_lingbot_training_ep import (
+from scripts.checks.check_training_ep import (
     GRADIENT_TOLERANCE,
     OUTPUT_TOLERANCE,
     ROUTER_TOLERANCE,
@@ -21,10 +21,10 @@ from check_lingbot_training_ep import (
     check_router_logits,
     gather_rank_records,
 )
-from moe_ep_training_checkpoint import load_training_shard, save_training_shard
-from moe_expert_parallel_training import TrainableExpertParallelMoe, parameter_role
-from moe_reference import SparseMoeReference
-from replay_lingbot_moe_layer import load_inputs
+from scripts.moe.training_checkpoint import load_training_shard, save_training_shard
+from scripts.moe.expert_parallel_training import TrainableExpertParallelMoe, parameter_role
+from scripts.moe.reference import SparseMoeReference
+from scripts.benchmarks.replay_layer import load_inputs
 
 
 LEARNING_RATE = 0.001

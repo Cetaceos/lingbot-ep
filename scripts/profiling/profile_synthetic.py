@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 
-from benchmark_moe import build_model, describe_routes, gather_rank_rows, sync_iteration
+from scripts.benchmarks.benchmark_synthetic import build_model, describe_routes, gather_rank_rows, sync_iteration
 
 
 def trace_iterations(model, hidden, routing, rank, iterations, device, annotate):

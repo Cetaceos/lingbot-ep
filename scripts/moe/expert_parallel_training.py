@@ -4,8 +4,8 @@ import torch
 import torch.distributed as dist
 from torch.distributed.nn.functional import all_to_all_single
 
-from moe_batched_experts import compute_padded_experts, pack_expert_weights
-from moe_expert_parallel import ExpertParallelMoe
+from scripts.moe.batched_experts import compute_padded_experts, pack_expert_weights
+from scripts.moe.expert_parallel import ExpertParallelMoe
 
 
 def parameter_role(name: str) -> str:

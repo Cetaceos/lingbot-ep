@@ -14,6 +14,8 @@
 
 [36 层数值验收](results/public/native_ep_validation.json) · [训练重叠 A/B](results/public/training_overlap_ab.json)
 
+脚本按用途放在 `scripts/moe/`、`scripts/checks/`、`scripts/inputs/`、`scripts/benchmarks/`、`scripts/training/` 和 `scripts/profiling/`。Python 命令从仓库根目录以模块方式运行。[目录说明与旧名对照](docs/script-layout.md)
+
 ## CPU 快速验证
 
 在 Linux 仓库根目录运行。Python 3.12 和 PyTorch 2.8.0 对应原实验环境。这两项检查使用合成输入。
@@ -23,9 +25,9 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
 
-python -B scripts/check_moe_reference.py --device cpu
+python -B -m scripts.checks.check_reference --device cpu
 python -B -m torch.distributed.run --standalone --nproc-per-node=2 \
-  scripts/check_moe_expert_parallel.py --device cpu --ep-local-compute both
+  --module scripts.checks.check_inference_ep --device cpu --ep-local-compute both
 ```
 
 ## 双 GPU 实验入口
@@ -43,14 +45,14 @@ python -B -m torch.distributed.run --standalone --nproc-per-node=2 \
 | `models/Qwen3-VL-4B-Instruct/` | Qwen3-VL 处理器配置 |
 | `datasets/robotwin_validation/` | 由 RoboTwin 样本生成的本地 LeRobot 数据集 |
 
-`scripts/fetch_lingbot_level2_inputs.py` 支持预览和下载 checkpoint、处理器与一份 RoboTwin 轨迹，`scripts/convert_robotwin_sample.py` 将轨迹转换成本地数据集。运行完整策略前，用 `bash scripts/run_lingbot_real_replay.sh check` 检查环境和资产路径。
+`python -m scripts.inputs.fetch_inputs` 可预览和下载 checkpoint、处理器与一份 RoboTwin 轨迹，`python -m scripts.inputs.convert_robotwin` 将轨迹转换成本地数据集。运行完整策略前，用 `bash scripts/benchmarks/run_real_replay.sh check` 检查环境和资产路径。
 
 ```bash
 cp -n scripts/env.sh.example scripts/env.sh
-bash scripts/run_lingbot_native_ep_36.sh --sync-input-gradients
+bash scripts/training/run_native_ep.sh --sync-input-gradients
 ```
 
-训练验证脚本会打印双卡结果与日志路径。对已通过的运行加 `--nsys --profile-from /path/to/run.log` 可复采训练时间线。`scripts/run_lingbot_native_ep_overlap_ab.py` 接收各自通过数值验收的 A、B 日志并生成配对结果。真实 Layer 0 激活采集和回放使用 `scripts/run_lingbot_real_replay.sh`，批量专家对照使用 `scripts/run_lingbot_real_expert_ab.sh`。
+训练验证脚本会打印双卡结果与日志路径。对已通过的运行加 `--nsys --profile-from /path/to/run.log` 可复采训练时间线。`python -m scripts.training.run_overlap_ab` 接收各自通过数值验收的 A、B 日志并生成配对结果。真实 Layer 0 激活采集和回放使用 `scripts/benchmarks/run_real_replay.sh`，批量专家对照使用 `scripts/benchmarks/run_real_expert_ab.sh`。
 
 ## 上游和输入来源
 

@@ -5,7 +5,7 @@ from collections.abc import Callable
 import torch
 import torch.distributed as dist
 
-from moe_reference import MoeBlock, MoeConfig
+from scripts.moe.reference import MoeBlock, MoeConfig
 
 
 EP_STAGE_MARKS = ("route", "pack", "counts", "dispatch", "experts", "combine", "reduce_shared", "end")

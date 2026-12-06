@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 source scripts/env.sh
 source envs/lingbot/bin/activate
 
@@ -13,7 +13,7 @@ export CUDA_VISIBLE_DEVICES="$gpu0,$gpu1"
 mkdir -p results
 out=$(mktemp -d "$PWD/results/moe_placement_ab_$(date +%Y%m%d_%H%M%S)_XXXXXX")
 launch=(python -B -m torch.distributed.run --standalone --nproc-per-node=2)
-"${launch[@]}" scripts/check_moe_expert_parallel.py --device cuda \
+"${launch[@]}" --module scripts.checks.check_inference_ep --device cuda \
   --ep-local-compute segments --placement-ab 2>&1 | tee "$out/correctness.log"
 
 for round in 1 2 3 4; do
@@ -23,7 +23,7 @@ for round in 1 2 3 4; do
     placements=(split-hot contiguous)
   fi
   for placement in "${placements[@]}"; do
-    "${launch[@]}" scripts/benchmark_moe.py \
+    "${launch[@]}" --module scripts.benchmarks.benchmark_synthetic \
       --mode ep --routing skew-rank1 --ep-local-compute segments --placement "$placement" \
       --tokens 2048 --warmup 10 --iters 30 --stage-iters 10 \
       | tee "$out/${placement}_r${round}.jsonl"

@@ -11,7 +11,7 @@ from time import perf_counter_ns
 import torch
 import torch.distributed as dist
 
-from moe_reference import MoeConfig, SparseMoeReference
+from scripts.moe.reference import MoeConfig, SparseMoeReference
 
 
 def placement_order(config, placement):
@@ -34,7 +34,7 @@ def build_model(mode, routing, device, ep_local_compute="scan", placement=None):
     if routing == "skew-rank1":
         reference.e_score_correction_bias[-config.top_k:] = 2.0
     if mode == "ep":
-        from moe_expert_parallel import ExpertParallelMoe
+        from scripts.moe.expert_parallel import ExpertParallelMoe
 
         options = {} if ep_local_compute == "scan" else {"local_compute": ep_local_compute}
         if placement is not None:
@@ -76,7 +76,7 @@ def measure_forward_latency(model, hidden, iterations, device):
 
 
 def measure_stages(model, hidden, iterations, device):
-    from moe_expert_parallel import EP_STAGE_MARKS
+    from scripts.moe.expert_parallel import EP_STAGE_MARKS
 
     events = {name: torch.cuda.Event(enable_timing=True) for name in EP_STAGE_MARKS}
     samples = {name: [] for name in EP_STAGE_MARKS[:-1]}
@@ -182,19 +182,19 @@ def main():
     if args.placement and (args.mode != "ep" or args.routing != "skew-rank1"):
         parser.error("--placement requires --mode ep --routing skew-rank1")
     if args.mode == "ep" and (args.stage_iters or args.ep_local_compute == "segments" or args.placement):
-        import moe_expert_parallel
+        from scripts.moe import expert_parallel
 
-        if args.stage_iters and not hasattr(moe_expert_parallel, "EP_STAGE_MARKS"):
+        if args.stage_iters and not hasattr(expert_parallel, "EP_STAGE_MARKS"):
             parser.error(
-                "EP stage timing requires the updated moe_expert_parallel.py. "
+                "EP stage timing requires the updated scripts/moe/expert_parallel.py. "
                 "Sync both benchmark scripts or use --stage-iters 0 for end-to-end timing."
             )
         if args.ep_local_compute == "segments" and "local_compute" not in signature(
-            moe_expert_parallel.ExpertParallelMoe
+            expert_parallel.ExpertParallelMoe
         ).parameters:
-            parser.error("EP segments requires the updated moe_expert_parallel.py. Sync the A/B scripts together.")
-        if args.placement and "expert_order" not in signature(moe_expert_parallel.ExpertParallelMoe).parameters:
-            parser.error("--placement requires the updated moe_expert_parallel.py")
+            parser.error("EP segments requires the updated scripts/moe/expert_parallel.py. Sync the A/B scripts together.")
+        if args.placement and "expert_order" not in signature(expert_parallel.ExpertParallelMoe).parameters:
+            parser.error("--placement requires the updated scripts/moe/expert_parallel.py")
 
     world_size = int(os.environ.get("WORLD_SIZE", "1"))
     expected_size = 1 if args.mode == "single" else 2

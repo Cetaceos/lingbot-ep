@@ -8,7 +8,7 @@ from pathlib import Path
 
 import torch
 
-from export_lingbot_moe_layer import Shards, index_digest, read_layer_tensors
+from scripts.inputs.export_moe_layer import Shards, index_digest, read_layer_tensors
 
 
 def main():

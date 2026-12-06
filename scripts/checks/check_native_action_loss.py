@@ -10,8 +10,8 @@ from unittest.mock import patch
 
 import torch
 
-from export_lingbot_moe_layer import export_layer
-from moe_reference import MoeConfig, SparseMoeReference
+from scripts.inputs.export_moe_layer import export_layer
+from scripts.moe.reference import MoeConfig, SparseMoeReference
 
 
 SEED = 4101

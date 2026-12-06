@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from statistics import median
 
-from check_lingbot_native_action_ep import ABBA_ORDER, read_verified_run, verify_profile_pair
+from scripts.checks.check_native_action_ep import ABBA_ORDER, read_verified_run, verify_profile_pair
 
 
 def verify_pair(baseline_log, candidate_log):
@@ -20,7 +20,7 @@ def verify_pair(baseline_log, candidate_log):
 
 
 def profile_suite(workspace, logs, steps):
-    command = ["bash", str(workspace / "scripts/run_lingbot_native_ep_36.sh"),
+    command = ["bash", str(workspace / "scripts/training/run_native_ep.sh"),
                "--nsys", "--sync-input-gradients", "--profile-from", str(logs["A"]),
                "--profile-abba-from", str(logs["B"])]
     summary = None
@@ -78,7 +78,7 @@ def main():
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("--steps must be positive")
-    workspace = Path(__file__).resolve().parent.parent
+    workspace = Path(__file__).resolve().parents[2]
     logs = {"A": args.baseline_log.resolve(), "B": args.candidate_log.resolve()}
     try:
         verify_pair(logs["A"], logs["B"])

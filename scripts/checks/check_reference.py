@@ -12,7 +12,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from moe_reference import MoeConfig, SparseMoeReference
+from scripts.moe.reference import MoeConfig, SparseMoeReference
 
 
 def check_router(device):

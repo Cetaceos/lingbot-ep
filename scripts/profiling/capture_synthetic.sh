@@ -7,7 +7,7 @@ case "$collector" in
   *) printf 'Usage: bash %s [auto|nsys|torch]\n' "$0" >&2; exit 2 ;;
 esac
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 source scripts/env.sh
 source envs/lingbot/bin/activate
 
@@ -35,7 +35,7 @@ printf 'Capture directory: %s\n' "$out"
 
 export NCCL_DEBUG=INFO
 export NCCL_DEBUG_SUBSYS=INIT,GRAPH,P2P,SHM,NET
-launch=(python -B -m torch.distributed.run --standalone --nproc-per-node=2 scripts/profile_moe_ep.py)
+launch=(python -B -m torch.distributed.run --standalone --nproc-per-node=2 --module scripts.profiling.profile_synthetic)
 
 capture_nsys() {
   local routing=$1
@@ -52,7 +52,7 @@ capture_nsys() {
     2>&1 | tee "${base}_stats.log" || return 1
 
   local paired="${base}_paired.json"
-  if python -B scripts/summarize_moe_ep_profile.py "${base}_nvtx_gpu_proj_trace.csv" \
+  if python -B -m scripts.profiling.summarize_synthetic "${base}_nvtx_gpu_proj_trace.csv" \
     --sqlite "${base}.sqlite" --routing "$routing" --iters 5 > "${paired}.tmp"; then
     mv -- "${paired}.tmp" "$paired"
     cat -- "$paired"

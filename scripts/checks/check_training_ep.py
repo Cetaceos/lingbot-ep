@@ -11,9 +11,9 @@ import torch
 import torch.distributed as dist
 from torch.nn import functional as F
 
-from moe_expert_parallel_training import TrainableExpertParallelMoe, parameter_role
-from moe_reference import MoeConfig, SparseMoeReference
-from replay_lingbot_moe_layer import load_inputs
+from scripts.moe.expert_parallel_training import TrainableExpertParallelMoe, parameter_role
+from scripts.moe.reference import MoeConfig, SparseMoeReference
+from scripts.benchmarks.replay_layer import load_inputs
 
 
 LEARNING_RATE = 0.01
