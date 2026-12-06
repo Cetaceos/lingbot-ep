@@ -198,7 +198,7 @@
       "scripts/capture_moe_ep_profile.sh": {
         "server_sha256": "25952b9e4c1311b7d6bf47f003a92ad4d0b1a50af43665b26b1812dfd034dde9",
         "local_sha256": "34e2f928608b18d29ff3091a24d1dbc4266724c872e71b99f260de65c9779d7d",
-        "status": "server copy pending"
+        "status": "server copy verified; local version retained with SQLite summary fallback"
       },
       "scripts/check_lingbot_native_action_ep.py": {
         "server_sha256": "e7e5760d409a771c957acb43af91d510fcfb66ad64cceefb8f5c2afff2039b8e",
@@ -243,7 +243,7 @@
       "scripts/fetch_lingbot_level2_inputs.py": {
         "server_sha256": "9bdb71f44f0f6e420dafd01f69ed0480cfe460c9c1d6a29c92037054d1c7c83a",
         "local_sha256": "08ccdd65d98e0181cd1805d916c5ab6e7ee92cc07cd73a6eac4d5d4b338bce68",
-        "status": "server copy pending"
+        "status": "server copy verified; local version retained with single-file trajectory handling"
       },
       "scripts/lingbot_level2.py": {
         "server_sha256": "dc949333a9c6a5e0028b265ecde1a3de254e6fb907b4960daf7af43072f53050",
@@ -330,6 +330,14 @@
         "local_sha256": "375ef65f848321a8fe87817a54a67153d6c64ad7cd7d2d75dfa629007eb039e6",
         "status": "identical"
       }
+    },
+    "verified_server_archive": {
+      "filename": "lingbot_server_scripts.tar.gz",
+      "sha256": "31820500ce01ea26f256ae9820f20e3b4185e3b0a9ba9f4b0f186cd0a66d0926",
+      "verified_members": [
+        "scripts/capture_moe_ep_profile.sh",
+        "scripts/fetch_lingbot_level2_inputs.py"
+      ]
     }
   }
 }
